@@ -23,12 +23,13 @@ const STRONG = 1.35;
 const BLOCK = 6; // hours read as one
 const ROUNDS = 6;
 const LASTING = 0.75; // share of the present phase's excess that the coming days keep on average
-const FADING = 0.0005; // per hour: what an old hour still says about the drift of today
+const FADING_HIGH = 0.0035; // high-vol symbols: what an old hour still says about the drift of today
+const FADING_LOW = 0.0005; // low-vol symbols keep the head rate
 
 // Adds one hour. The market move is taken out with its own uncertainty, Student weights tame the tails. JITOSOL is read as
 // its move beyond k * SOL, whose shock is its own; score and information are then carried back to both drifts.
 function addHour({ n, r, iv, mv, beta, own }, t, link, { score, info }) {
-  const row = t * M, k = link * sqrt(iv[row + JITOSOL] / iv[row + SOL]), keep = exp(-FADING * (n - 1 - t));
+  const row = t * M, k = link * sqrt(iv[row + JITOSOL] / iv[row + SOL]), age = n - 1 - t;
   const y = r.slice(row, row + M), v = iv.slice(row, row + M), b = beta.slice(), w = new Float64Array(M).fill(1);
   y[JITOSOL] -= k * y[SOL];
   b[JITOSOL] -= k * b[SOL];
@@ -47,9 +48,11 @@ function addHour({ n, r, iv, mv, beta, own }, t, link, { score, info }) {
   for (let i = 0; i < M; i++) { p[i] = INFORMATION * b[i] / v[i]; den += p[i] * b[i]; }
   g[SOL] -= k * g[JITOSOL];
   p[SOL] -= k * p[JITOSOL];
-  const unit = own.map((x) => sqrt(keep * x / YEAR)), j = INFORMATION / v[JITOSOL];
+  const sorted = own.slice().sort((a, b) => a - b), median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : 0.5 * (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]);
+  const fade = own.map((x) => (x > median ? FADING_HIGH : FADING_LOW));
+  const unit = own.map((x, i) => sqrt(exp(-fade[i] * age) * x / YEAR)), j = INFORMATION / v[JITOSOL];
   for (let i = 0, c = 0; i < M; i++) {
-    score[i] += sqrt(keep) * unit[i] * g[i];
+    score[i] += exp(-fade[i] * age / 2) * unit[i] * g[i];
     for (let l = 0; l <= i; l++, c++) info[c] -= unit[i] * unit[l] * p[i] * p[l] / den;
     info[c - 1] += unit[i] * unit[i] * (INFORMATION / v[i] + (i === SOL ? k * k * j : 0));
     if (i === SOL) info[c - 1 - SOL + JITOSOL] -= unit[JITOSOL] * unit[SOL] * k * j;
