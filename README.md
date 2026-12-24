@@ -45,6 +45,13 @@ fights the slow drifts. Good first changes:
 
 A check pools 256 paths of 504 scored hours, 129,024 hours an arm. A change that tracks the head closely (its hourly
 returns correlated 0.99 with the head's) passes about half the time when it truly gains 0.26 in Sharpe ratio, and
+
+
+[![make.fun](https://make.fun/badge/desk-sharpe-climb-20261224.svg)](https://make.fun/bounty/desk-sharpe-climb-20261224)
+![rank](https://make.fun/badge/desk-sharpe-climb-20261224/jaysssslu/sharpe-climb/rank.svg)
+![reward](https://make.fun/badge/desk-sharpe-climb-20261224/jaysssslu/sharpe-climb/reward.svg)
+
+Entry for the [Sharpe-ratio climb desk round: Thursday 24 December 2026](https://make.fun/bounty/desk-sharpe-climb-20261224) on make.fun.
 nine times in ten at 0.30; a whole new strategy needs a true gain of about 1.7. Gains of 0.10 or less never pass: that is the margin. DESIGN.md
 "What one check can decide" gives the numbers.
 
